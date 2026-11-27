@@ -1,0 +1,11 @@
+[package]
+name = "lantern"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "A small browser engine (HTML, CSS, layout, paint) checked box for box against Chrome"
+
+[dependencies]
+
+[profile.release]
+debug = false

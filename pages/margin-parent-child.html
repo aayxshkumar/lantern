@@ -1,0 +1,4 @@
+<!doctype html><style>.outer { margin-top: 10px; background: #fdd } .inner { margin-top: 30px; margin-bottom: 40px; background: #ddf } .pad { padding-top: 1px; background: #dfd } .wrap { margin-bottom: 5px }</style>
+<div class=outer><div class=inner>collapses through parent</div></div>
+<div class="outer pad"><div class=inner>blocked by padding</div></div>
+<div class=wrap><div class=inner>bottom collapses</div></div><div>after</div>
