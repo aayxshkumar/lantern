@@ -90,11 +90,35 @@ document.fonts.ready.then(() => {
 """
 
 
+WINDOW = [800, 600]
+
+
 def chrome(binary, args):
     base = [binary, "--headless", "--hide-scrollbars", "--force-color-profile=srgb",
-            "--force-device-scale-factor=1", "--window-size=800,600", "--virtual-time-budget=5000",
+            "--force-device-scale-factor=1", "--window-size=%d,%d" % tuple(WINDOW), "--virtual-time-budget=5000",
             "--disable-gpu", "--no-sandbox", "--allow-file-access-from-files"]
     return subprocess.run(base + args, capture_output=True, text=True, timeout=120)
+
+
+def fit_viewport(binary, tmp):
+    """Full Chrome in headless mode keeps room for browser UI inside the
+    window, so the page viewport is smaller than --window-size (800x513 for
+    800x600 on Chrome 13x). chrome-headless-shell doesn't. Measure it and grow
+    the window until the viewport is exactly 800x600."""
+    path = os.path.join(tmp, "viewport.html")
+    with open(path, "w") as f:
+        f.write("<script>document.title=innerWidth+'x'+innerHeight;document.write('<pre id=vp>'+innerWidth+'x'+innerHeight+'</pre>')</script>")
+    for _ in range(3):
+        out = chrome(binary, ["--dump-dom", "file://" + path]).stdout
+        m = re.search(r'<pre id="vp">(\d+)x(\d+)</pre>', out)
+        if not m:
+            raise RuntimeError("could not measure Chrome's viewport")
+        w, h = int(m.group(1)), int(m.group(2))
+        if (w, h) == (800, 600):
+            return
+        WINDOW[0] += 800 - w
+        WINDOW[1] += 600 - h
+    raise RuntimeError("could not get an 800x600 viewport from Chrome (got %dx%d)" % (w, h))
 
 
 def chrome_boxes(binary, page, tmp):
@@ -117,7 +141,9 @@ def chrome_png(binary, page, tmp):
         f.write(src + "\n<style data-lantern>%s</style>" % font_css())
     out = os.path.join(tmp, "chrome.png")
     chrome(binary, ["--screenshot=" + out, "file://" + path])
-    return read_png(out)
+    w, h, rows = read_png(out)
+    # with a grown window the screenshot can be bigger than the viewport; keep the page area
+    return 800, 600, [r[:800 * 3] for r in rows[:600]] if (w, h) != (800, 600) else rows
 
 
 def read_png(path):
@@ -214,6 +240,7 @@ def main():
     pixel_bad_pages = {}
     tmp = tempfile.mkdtemp(prefix="lantern-check-")
     try:
+        fit_viewport(binary, tmp)
         for page in pages:
             feature = os.path.basename(page).split("-")[0]
             ours = json.loads(lantern(args.lantern, ["layout", page]))

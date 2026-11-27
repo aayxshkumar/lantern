@@ -26,7 +26,7 @@ fuzz         KNOWN GAP     0.800         0  fraction of 40 random pages (support
 0 failed, 7 known gaps (20.1 s)
 ```
 
-Measured with Chrome for Testing 151 (headless shell) on an M4 Mac.
+Measured with Chrome for Testing 151 (headless shell) on an M4 Mac. Full Chrome in headless mode keeps room for browser UI inside the window, so check.py measures the viewport first and grows the window until the page gets exactly 800x600.
 
 ## Build and run
 
@@ -64,7 +64,7 @@ These are measured. They are the roadmap.
 3. **Out-of-flow and other layout modes don't exist.** Floats, relative/absolute/fixed positioning, inline-block, flexbox, grid and tables are parsed (floats and absolute boxes are blockified) but laid out as normal flow.
 4. **Empty blocks don't collapse through.** An empty block's own top and bottom margins should merge with each other and with its neighbours. 56% of the boxes on that page are wrong.
 5. **One font.** Everything is Box. No font loading, shaping, kerning, bidi or line breaking beyond spaces.
-6. **Pixels are close, not exact.** Supported pages are within 0.4% of Chrome's pixels. The gap pages reach 10.6%. No images, no text decoration, and every border style paints as solid.
+6. **Pixels are close, not exact.** Against the headless shell, supported pages are within 0.4% of Chrome's pixels, and the gap pages reach 10.6%. Full Chrome's screenshots anti-alias a little differently: 1 supported page goes over 1% on macOS and 4 do on Linux, worst 1.8%. There are no images and no text decoration, and every border style paints as solid.
 
 ## Layout
 

@@ -114,6 +114,7 @@ def run(binary, lantern, seed, pages, keep=None, verbose=False):
     tmp = tempfile.mkdtemp(prefix="lantern-fuzz-")
     bad_pages = boxes = bad_boxes = 0
     try:
+        check.fit_viewport(binary, tmp)
         for i in range(pages):
             path = os.path.join(tmp, "fuzz-%d-%03d.html" % (seed, i))
             with open(path, "w") as f:
